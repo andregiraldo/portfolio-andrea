@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Andrea Giraldo — PM × AI Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #030712;
+      --surface:  #0f172a;
+      --s2:       #1e293b;
+      --border:   #1e293b;
+      --text:     #f1f5f9;
+      --dim:      #94a3b8;
+      --muted:    #475569;
+      --purple:   #8b5cf6;
+      --cyan:     #06b6d4;
+      --indigo:   #6366f1;
+      --green:    #10b981;
+      --amber:    #f59e0b;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 2px; }
+
+    /* ── CANVAS BG ── */
+    #neural-bg {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; opacity: 0.45;
+    }
+
+    /* ── ORBS ── */
+    .orb {
+      position: fixed; border-radius: 50%;
+      filter: blur(120px); pointer-events: none; z-index: 0;
+    }
+    .orb-1 { width: 700px; height: 700px; background: rgba(139,92,246,0.05); top: -200px; right: -150px; }
+    .orb-2 { width: 500px; height: 500px; background: rgba(6,182,212,0.04); bottom: -100px; left: -150px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 3rem;
+      background: rgba(3,7,18,0.82);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(30,41,59,0.6);
+    }
+    .nav-logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem; color: var(--purple);
+      text-decoration: none; display: flex; align-items: center; gap: 0.5rem;
+    }
+    .nav-logo::before { content: '▸'; color: var(--cyan); }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: 0.8rem; letter-spacing: 0.04em;
+      transition: color 0.2s; position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute;
+      bottom: -2px; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, var(--purple), var(--cyan));
+      transform: scaleX(0); transition: transform 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-pill {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.63rem;
+      padding: 0.2rem 0.65rem; border-radius: 100px;
+      background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.3);
+      color: var(--purple);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 10rem 3rem 5rem;
+      max-width: 1200px; margin: 0 auto;
+    }
+    .hero-chips { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 2rem; }
+    .chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.67rem; padding: 0.28rem 0.8rem;
+      border-radius: 100px; letter-spacing: 0.04em;
+    }
+    .chip-p { background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.35); color: var(--purple); }
+    .chip-c { background: rgba(6,182,212,0.07); border: 1px solid rgba(6,182,212,0.3); color: var(--cyan); }
+    .chip-g { background: rgba(16,185,129,0.07); border: 1px solid rgba(16,185,129,0.3); color: var(--green); }
+
+    .hero h1 {
+      font-size: clamp(3.5rem, 9vw, 8.5rem);
+      font-weight: 900; line-height: 1.01;
+      letter-spacing: -0.035em; margin-bottom: 1.5rem;
+    }
+    .grad {
+      background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 50%, #8b5cf6 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gshift 4s linear infinite;
+    }
+    @keyframes gshift { to { background-position: 200% center; } }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: var(--dim); max-width: 640px;
+      line-height: 1.85; margin-bottom: 3rem;
+    }
+    .cursor {
+      display: inline-block; width: 2px; height: 1.1em;
+      background: var(--cyan); vertical-align: text-bottom;
+      margin-left: 2px; animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    .metrics-row {
+      display: flex; gap: 1px;
+      background: var(--border); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; width: fit-content;
+    }
+    .m-cell {
+      background: var(--bg); padding: 1.5rem 2rem; position: relative;
+    }
+    .m-cell::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(139,92,246,0.04), transparent);
+    }
+    .m-val {
+      font-size: 2.2rem; font-weight: 900;
+      letter-spacing: -0.04em; line-height: 1;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .m-lbl {
+      font-size: 0.68rem; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.1em; margin-top: 0.4rem;
+    }
+
+    .scroll-hint {
+      position: absolute; bottom: 3rem; left: 3rem;
+      display: flex; align-items: center; gap: 0.75rem;
+      color: var(--muted); font-size: 0.68rem;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .scroll-line {
+      width: 3rem; height: 1px;
+      background: linear-gradient(to right, var(--purple), transparent);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:0.2} 50%{opacity:1} }
+
+    /* ── SECTION ── */
+    .section {
+      position: relative; z-index: 1;
+      max-width: 1200px; margin: 0 auto;
+      padding: 7rem 3rem;
+      border-top: 1px solid rgba(30,41,59,0.5);
+    }
+    .sh { margin-bottom: 3.5rem; }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem; color: var(--purple);
+      letter-spacing: 0.15em; text-transform: uppercase;
+      margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .eyebrow::before { content:''; width:1.5rem; height:1px; background:var(--purple); }
+    .st {
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      font-weight: 800; line-height: 1.06; letter-spacing: -0.028em;
+    }
+    .lead {
+      font-size: 1.02rem; color: var(--dim);
+      max-width: 680px; line-height: 1.85;
+      margin-bottom: 3.5rem;
+    }
+
+    /* ── TERMINAL BLOCK ── */
+    .terminal {
+      background: #0a0f1e;
+      border: 1px solid rgba(139,92,246,0.2);
+      border-radius: 12px; overflow: hidden;
+      max-width: 580px; margin-bottom: 3.5rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(139,92,246,0.1);
+    }
+    .term-head {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.7rem 1rem;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(30,41,59,0.6);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .term-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem; color: var(--muted); margin-left: 0.4rem;
+    }
+    .term-body { padding: 1.25rem 1.4rem; }
+    .term-line {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem; line-height: 2; white-space: nowrap; overflow: hidden;
+    }
+    .prompt { color: var(--purple); margin-right: 0.5rem; }
+    .val { color: var(--cyan); }
+    .comment { color: var(--muted); }
+
+    /* ── AI CARDS ── */
+    .ai-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.25rem;
+    }
+    .ai-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.75rem;
+      position: relative; overflow: hidden;
+      cursor: default;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      transform-style: preserve-3d; will-change: transform;
+    }
+    .ai-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(139,92,246,0.09) 0%, transparent 60%);
+      opacity: 0; transition: opacity 0.3s; pointer-events: none;
+    }
+    .ai-card:hover {
+      border-color: rgba(139,92,246,0.4);
+      box-shadow: 0 24px 70px rgba(139,92,246,0.1), 0 0 0 1px rgba(139,92,246,0.08);
+    }
+    .ai-card:hover::before { opacity: 1; }
+    .card-orb {
+      position: absolute; top: -20px; right: -20px;
+      width: 100px; height: 100px; border-radius: 50%;
+      filter: blur(35px); opacity: 0.18; pointer-events: none;
+    }
+    .o-p { background: var(--purple); }
+    .o-c { background: var(--cyan); }
+    .o-i { background: var(--indigo); }
+    .o-g { background: var(--green); }
+    .card-icon { font-size: 1.8rem; display: block; margin-bottom: 0.9rem; }
+    .card-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.63rem; color: var(--purple);
+      letter-spacing: 0.1em; text-transform: uppercase;
+      display: block; margin-bottom: 0.5rem;
+    }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 0.6rem; line-height: 1.4; }
+    .card-desc { font-size: 0.84rem; color: var(--dim); line-height: 1.75; margin-bottom: 1.25rem; }
+    .card-stack { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .st-tag {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.62rem;
+      padding: 0.18rem 0.55rem; border-radius: 100px;
+      background: rgba(99,102,241,0.07); border: 1px solid rgba(99,102,241,0.2);
+      color: var(--indigo);
+    }
+
+    /* ── CASE STUDY ── */
+    .cs-wrap {
+      position: relative;
+      border: 1px solid rgba(139,92,246,0.22);
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .cs-wrap::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 80% 0%, rgba(139,92,246,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 30% at 10% 100%, rgba(6,182,212,0.05) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .cs-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 2rem 2.5rem 0;
+    }
+    .cs-brand {
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .cs-logo-wrap {
+      background: #fff;
+      border-radius: 8px;
+      padding: 5px 10px;
+      display: flex; align-items: center;
+    }
+    .cs-logo {
+      height: 22px; width: auto; display: block;
+    }
+    .cs-logo-text {
+      font-size: 1.1rem; font-weight: 800;
+      letter-spacing: -0.02em; color: var(--text);
+    }
+    .cs-meta-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem; color: var(--muted);
+      padding: 0.2rem 0.7rem;
+      border: 1px solid rgba(30,41,59,0.8);
+      border-radius: 100px;
+    }
+    .cs-featured {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.63rem; padding: 0.22rem 0.7rem;
+      border-radius: 100px; letter-spacing: 0.08em;
+      background: rgba(139,92,246,0.1);
+      border: 1px solid rgba(139,92,246,0.3);
+      color: var(--purple);
+    }
+    .cs-hero {
+      padding: 1.75rem 2.5rem 2rem;
+      border-bottom: 1px solid rgba(30,41,59,0.5);
+    }
+    .cs-title {
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      font-weight: 800; letter-spacing: -0.025em;
+      line-height: 1.2; margin-bottom: 0.6rem;
+    }
+    .cs-subtitle {
+      font-size: 1rem; color: var(--dim); line-height: 1.65;
+      max-width: 650px;
+    }
+    .cs-cols {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1fr;
+      gap: 0;
+    }
+    @media (max-width: 768px) {
+      .cs-cols { grid-template-columns: 1fr; }
+      .cs-col { border-right: none !important; border-bottom: 1px solid rgba(30,41,59,0.5); }
+      .cs-col:last-child { border-bottom: none; }
+      .cs-header { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+    }
+    .cs-col {
+      padding: 2rem 2.5rem;
+      border-right: 1px solid rgba(30,41,59,0.5);
+    }
+    .cs-col:last-child { border-right: none; }
+    .cs-col-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.64rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--purple);
+      margin-bottom: 1.25rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .cs-col-label::before {
+      content: ''; width: 1rem; height: 1px; background: var(--purple);
+    }
+    .cs-problem {
+      font-size: 0.93rem; color: var(--dim); line-height: 1.8;
+    }
+    .cs-problem strong { color: var(--text); font-weight: 600; }
+    .decision {
+      display: flex; gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .decision:last-child { margin-bottom: 0; }
+    .d-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem; color: var(--purple);
+      background: rgba(139,92,246,0.1);
+      border: 1px solid rgba(139,92,246,0.2);
+      border-radius: 50%;
+      width: 1.5rem; height: 1.5rem; min-width: 1.5rem;
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 0.1rem;
+    }
+    .d-body { }
+    .d-title {
+      font-size: 0.88rem; font-weight: 600;
+      color: var(--text); margin-bottom: 0.25rem; line-height: 1.35;
+    }
+    .d-desc {
+      font-size: 0.8rem; color: var(--dim); line-height: 1.65;
+    }
+    .cs-metrics {
+      display: flex; flex-direction: column; gap: 1.25rem;
+    }
+    .cs-metric {
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid rgba(30,41,59,0.5);
+    }
+    .cs-metric:last-child { border-bottom: none; padding-bottom: 0; }
+    .cs-metric-val {
+      font-size: 1.9rem; font-weight: 900;
+      letter-spacing: -0.03em; line-height: 1;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .cs-metric-lbl {
+      font-size: 0.76rem; color: var(--muted);
+      margin-top: 0.2rem; line-height: 1.4;
+    }
+
+    /* ── IMPACT ── */
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1px; background: var(--border);
+      border: 1px solid var(--border); border-radius: 20px;
+      overflow: hidden; margin-top: 3.5rem;
+    }
+    .impact-cell {
+      background: var(--bg); padding: 2.5rem 1.75rem;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .impact-cell::after {
+      content: ''; position: absolute;
+      bottom: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--purple), var(--cyan));
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .impact-cell:hover::after { opacity: 1; }
+    .impact-num {
+      font-size: 3.2rem; font-weight: 900;
+      letter-spacing: -0.04em; line-height: 1;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .impact-lbl {
+      font-size: 0.72rem; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.1em;
+      margin-top: 0.6rem; line-height: 1.5;
+    }
+
+    /* ── COMPANY STRIP ── */
+    .co-strip {
+      display: flex; gap: 1.25rem; flex-wrap: wrap;
+      align-items: flex-end; margin-bottom: 4rem;
+    }
+    .co-item {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 0.55rem;
+    }
+    .co-logo-wrap {
+      background: #fff; border-radius: 10px;
+      padding: 7px 14px;
+      display: flex; align-items: center; justify-content: center;
+      height: 50px; min-width: 80px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .co-logo-wrap:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .co-logo {
+      height: 24px; width: auto; max-width: 110px; display: block;
+    }
+    .co-logo-wrap.square {
+      padding: 0; border-radius: 12px; overflow: hidden;
+      width: 50px; min-width: 50px; height: 50px;
+    }
+    .co-logo-wrap.square .co-logo {
+      height: 50px; width: 50px; max-width: 50px; object-fit: cover;
+    }
+    .co-year {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem; color: var(--muted); text-align: center;
+    }
+
+    /* ── TIMELINE ── */
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before {
+      content: ''; position: absolute;
+      left: 0; top: 0.5rem; bottom: 2rem; width: 1px;
+      background: linear-gradient(to bottom, var(--purple), rgba(139,92,246,0.08) 80%, transparent);
+    }
+    .tl-item { position: relative; padding: 0 0 4rem 2.5rem; }
+    .tl-item::before {
+      content: ''; position: absolute;
+      left: -0.35rem; top: 0.5rem;
+      width: 0.7rem; height: 0.7rem; border-radius: 50%;
+      background: var(--purple);
+      box-shadow: 0 0 0 4px rgba(139,92,246,0.15), 0 0 20px rgba(139,92,246,0.35);
+      transition: box-shadow 0.3s;
+    }
+    .tl-item:hover::before { box-shadow: 0 0 0 6px rgba(139,92,246,0.2), 0 0 30px rgba(139,92,246,0.55); }
+    .tl-item.past::before { background: var(--s2); box-shadow: 0 0 0 4px rgba(30,41,59,0.5); }
+    .tl-date { font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--muted); margin-bottom:0.3rem; }
+    .tl-co { font-size:0.8rem; font-weight:600; color:var(--purple); margin-bottom:0.2rem; }
+    .tl-role { font-size:1.12rem; font-weight:700; color:var(--text); margin-bottom:0.75rem; letter-spacing:-0.015em; }
+    .tl-desc { font-size:0.88rem; color:var(--dim); line-height:1.8; max-width:700px; }
+    .tl-badges { display:flex; flex-wrap:wrap; gap:0.45rem; margin-top:1rem; }
+    .badge {
+      font-family:'JetBrains Mono',monospace; font-size:0.68rem;
+      padding:0.22rem 0.65rem; border-radius:100px;
+    }
+    .b-p { background:rgba(139,92,246,0.08); border:1px solid rgba(139,92,246,0.25); color:var(--purple); }
+    .b-c { background:rgba(6,182,212,0.06); border:1px solid rgba(6,182,212,0.2); color:var(--cyan); }
+    .b-g { background:rgba(16,185,129,0.06); border:1px solid rgba(16,185,129,0.22); color:var(--green); }
+    .b-a { background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.22); color:var(--amber); }
+
+    /* ── SKILLS ── */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem; margin-top: 2.5rem;
+    }
+    .skill-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.65rem;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .skill-card:hover { border-color: rgba(139,92,246,0.3); transform: translateY(-3px); }
+    .sk-head { display:flex; align-items:center; gap:0.6rem; margin-bottom:1.1rem; }
+    .sk-icon { font-size:1.1rem; }
+    .sk-title {
+      font-family:'JetBrains Mono',monospace; font-size:0.68rem;
+      color:var(--purple); letter-spacing:0.12em; text-transform:uppercase;
+    }
+    .tags { display:flex; flex-wrap:wrap; gap:0.4rem; }
+    .tag {
+      background:var(--s2); border:1px solid rgba(30,41,59,0.8);
+      color:var(--dim); font-size:0.77rem; padding:0.22rem 0.65rem;
+      border-radius:6px; transition:border-color 0.2s,color 0.2s;
+    }
+    .tag:hover { border-color:rgba(139,92,246,0.3); color:var(--text); }
+
+    /* ── CREDS ── */
+    .creds-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 1rem; margin-top: 2.5rem;
+    }
+    .cred-card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:14px; padding:1.4rem 1.6rem;
+      display:flex; gap:1.1rem; align-items:flex-start;
+      transition:border-color 0.25s,transform 0.25s;
+    }
+    .cred-card:hover { border-color:rgba(139,92,246,0.3); transform:translateY(-3px); }
+    .cred-icon { font-size:1.3rem; min-width:2rem; }
+    .cred-name { font-size:0.87rem; font-weight:600; color:var(--text); line-height:1.4; }
+    .cred-src { font-size:0.72rem; color:var(--muted); margin-top:0.2rem; font-family:'JetBrains Mono',monospace; }
+    .edu-list { margin-top:2.5rem; }
+    .edu-row {
+      display:flex; justify-content:space-between; align-items:baseline;
+      gap:1rem; padding:1.2rem 0;
+      border-bottom:1px solid rgba(30,41,59,0.5);
+    }
+    .edu-row:last-child { border-bottom:none; }
+    .edu-school { font-size:0.93rem; font-weight:600; color:var(--text); }
+    .edu-deg { font-size:0.82rem; color:var(--dim); margin-top:0.12rem; }
+    .edu-yr { font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--muted); white-space:nowrap; }
+
+    /* ── CONTACT ── */
+    .contact {
+      position:relative; z-index:1;
+      text-align:center; padding:10rem 3rem 8rem;
+      max-width:1200px; margin:0 auto;
+      border-top:1px solid rgba(30,41,59,0.5);
+    }
+    .contact-eye { font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:var(--purple); letter-spacing:0.15em; text-transform:uppercase; margin-bottom:1.5rem; }
+    .contact h2 { font-size:clamp(2.5rem,7vw,6rem); font-weight:900; line-height:1.04; letter-spacing:-0.03em; margin-bottom:1.5rem; }
+    .contact p { font-size:1.02rem; color:var(--dim); max-width:480px; margin:0 auto 3rem; line-height:1.8; }
+    .cta-row { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+    .btn {
+      display:inline-flex; align-items:center; gap:0.5rem;
+      padding:0.9rem 2rem; border-radius:10px;
+      font-size:0.88rem; font-weight:600;
+      text-decoration:none; transition:all 0.25s; letter-spacing:0.01em;
+    }
+    .btn-primary {
+      background:linear-gradient(135deg, var(--purple), var(--indigo));
+      color:#fff; box-shadow:0 4px 20px rgba(139,92,246,0.25);
+    }
+    .btn-primary:hover { box-shadow:0 8px 35px rgba(139,92,246,0.4); transform:translateY(-2px); }
+    .btn-ghost {
+      background:transparent; color:var(--text);
+      border:1px solid rgba(30,41,59,0.8);
+    }
+    .btn-ghost:hover { border-color:rgba(139,92,246,0.5); color:var(--purple); transform:translateY(-2px); }
+
+    /* ── FOOTER ── */
+    footer {
+      position:relative; z-index:1;
+      border-top:1px solid rgba(30,41,59,0.5);
+      padding:1.75rem 3rem;
+      display:flex; justify-content:space-between; align-items:center;
+      font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--muted);
+    }
+
+    /* ── REVEAL ── */
+    .reveal { opacity:0; transform:translateY(28px); transition:opacity 0.7s ease,transform 0.7s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+    .reveal-d1 { transition-delay:0.1s; }
+    .reveal-d2 { transition-delay:0.2s; }
+    .reveal-d3 { transition-delay:0.3s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width:768px) {
+      nav { padding:1rem 1.5rem; }
+      .nav-links { display:none; }
+      .nav-pill { display:none; }
+      .hero { padding:9rem 1.5rem 5rem; }
+      .section { padding:5rem 1.5rem; }
+      .contact { padding:7rem 1.5rem 5rem; }
+      footer { flex-direction:column; gap:0.5rem; text-align:center; padding:1.5rem; }
+      .metrics-row { flex-wrap:wrap; width:auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <canvas id="neural-bg"></canvas>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">andrea.giraldo</a>
+    <div class="nav-links">
+      <a href="#build">Build</a>
+      <a href="#how-i-think">Thinking</a>
+      <a href="#experience">Experience</a>
+      <a href="#stack">Stack</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <span class="nav-pill">Open to opportunities</span>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-chips">
+      <span class="chip chip-p">Sr PM × AI Builder</span>
+      <span class="chip chip-c">Simetrik · YC W18</span>
+      <span class="chip chip-g">Fintech · LATAM</span>
+    </div>
+
+    <h1>Andrea<br><span class="grad">Giraldo.</span></h1>
+
+    <p class="hero-sub">
+      I build AI that moves money at scale —
+      and I use AI to build it faster.<br><br>
+      Product Manager with 6+ years of product experience and 12+ years in fintech and financial services —
+      from owning product at one of Latin America's largest digital payment platforms (16M+ users)
+      to building financial intelligence products at Simetrik (YC W18) across 15+ countries.<br><br>
+      I specialize in translating complex financial data into products that create measurable customer
+      and business value: reducing time-to-value, breaking down ambiguous problem spaces into executable
+      roadmaps, and shipping in regulated environments where compliance and speed must coexist.<br><br>
+      I use Claude Code and AI tools daily to identify funnel friction, validate hypotheses,
+      accelerate product decisions and develop features.
+      <span class="cursor"></span>
+    </p>
+
+    <div class="metrics-row">
+      <div class="m-cell">
+        <div class="m-val counter" data-target="78" data-suffix="%">0%</div>
+        <div class="m-lbl">Anomaly auto-class.</div>
+      </div>
+      <div class="m-cell">
+        <div class="m-val">3×</div>
+        <div class="m-lbl">Faster delivery</div>
+      </div>
+      <div class="m-cell">
+        <div class="m-val">$4B+</div>
+        <div class="m-lbl">Daily transactions</div>
+      </div>
+      <div class="m-cell">
+        <div class="m-val">16M+</div>
+        <div class="m-lbl">Users served</div>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+      scroll
+    </div>
+  </div>
+
+  <!-- 01 · AI BUILDER -->
+  <section class="section" id="build">
+    <div class="sh reveal">
+      <div class="eyebrow">01 · AI in production</div>
+      <h2 class="st">I build <span class="grad">with</span> AI,<br>not just manage it.</h2>
+    </div>
+
+    <p class="lead reveal">
+      Claude Code, Cursor, n8n, MCP servers, multi-agent orchestration — this is my daily workflow.
+      Not for experimentation: to prototype before committing engineering time,
+      ship without handoffs, and design AI-first from first principles.
+    </p>
+
+    <div class="terminal reveal">
+      <div class="term-head">
+        <span class="dot dot-r"></span>
+        <span class="dot dot-y"></span>
+        <span class="dot dot-g"></span>
+        <span class="term-title">ai-stack.sh</span>
+      </div>
+      <div class="term-body">
+        <div class="term-line"><span class="prompt">$</span> daily: <span class="val">Claude Code · Cursor · n8n · MCP servers</span></div>
+        <div class="term-line"><span class="prompt">$</span> built: <span class="val">multi-agent pipelines · Vercel dashboards · Slack bots</span></div>
+        <div class="term-line"><span class="prompt">$</span> data:  <span class="val">SQL · funnels · cohorts · production analytics</span></div>
+        <div class="term-line"><span class="prompt">$</span> git:   <span class="val">clone · branch · push · PR reviews · diffs</span></div>
+        <div class="term-line"><span class="comment"># PM who ships code, not just tickets</span></div>
+      </div>
+    </div>
+
+    <div class="ai-grid">
+      <div class="ai-card tilt-card reveal reveal-d1">
+        <div class="card-orb o-p"></div>
+        <span class="card-icon">🤖</span>
+        <span class="card-tag">LLM Agent · Production</span>
+        <div class="card-title">Anomaly Detection Agent</div>
+        <p class="card-desc">Auto-classifies 78% of financial anomalies. Cut manual investigation from 8 hours to under 40 minutes across $4B+ in daily transaction flows at Simetrik.</p>
+        <div class="card-stack">
+          <span class="st-tag">Claude API</span>
+          <span class="st-tag">LLM classification</span>
+          <span class="st-tag">Financial data</span>
+        </div>
+      </div>
+
+      <div class="ai-card tilt-card reveal reveal-d2">
+        <div class="card-orb o-c"></div>
+        <span class="card-icon">🧠</span>
+        <span class="card-tag">Context Engine · Production</span>
+        <div class="card-title">LLM Inference Context</div>
+        <p class="card-desc">Inference layer providing contextual intelligence to reconciliation workflows — enabling AI to understand fintech domain knowledge and surface actionable summaries.</p>
+        <div class="card-stack">
+          <span class="st-tag">Context engineering</span>
+          <span class="st-tag">Domain RAG</span>
+          <span class="st-tag">Claude API</span>
+        </div>
+      </div>
+
+      <div class="ai-card tilt-card reveal reveal-d1">
+        <div class="card-orb o-i"></div>
+        <span class="card-icon">📊</span>
+        <span class="card-tag">AI Ops · Daily pipeline</span>
+        <div class="card-title">Daily Ops Intelligence Pipeline</div>
+        <p class="card-desc">Multi-agent system running Mon–Fri: reads VOC + sprint data, generates intelligence reports, pushes to Slack and dashboards automatically. Zero human ops.</p>
+        <div class="card-stack">
+          <span class="st-tag">Multi-agent</span>
+          <span class="st-tag">n8n</span>
+          <span class="st-tag">Slack API</span>
+          <span class="st-tag">Claude Code</span>
+        </div>
+      </div>
+
+      <div class="ai-card tilt-card reveal reveal-d2">
+        <div class="card-orb o-g"></div>
+        <span class="card-icon">⚡</span>
+        <span class="card-tag">Automation · Daily workflow</span>
+        <div class="card-title">PM Brain Bots</div>
+        <p class="card-desc">Cron-based bots for sprint reporting, feedback collection, and decision support. Built entirely with Claude Code — no engineering handoffs, no waiting.</p>
+        <div class="card-stack">
+          <span class="st-tag">MCP servers</span>
+          <span class="st-tag">Claude Code</span>
+          <span class="st-tag">Jira API</span>
+          <span class="st-tag">Vercel</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW I THINK -->
+  <section class="section" id="how-i-think">
+    <div class="sh reveal">
+      <div class="eyebrow">How I think</div>
+      <h2 class="st">The decisions<br>behind the <span class="grad">numbers.</span></h2>
+    </div>
+
+    <div class="cs-wrap reveal">
+
+      <div class="cs-header">
+        <div class="cs-brand">
+          <div class="cs-logo-wrap">
+            <img src="simetrik-logo.png" alt="Simetrik" class="cs-logo"
+              onerror="this.closest('.cs-logo-wrap').style.display='none'; document.getElementById('cs-logo-fallback').style.display='block'">
+          </div>
+          <span class="cs-logo-text" id="cs-logo-fallback" style="display:none">Simetrik</span>
+          <span class="cs-meta-pill">YC W18</span>
+          <span class="cs-meta-pill">Sep 2025 – Present</span>
+        </div>
+        <span class="cs-featured">Featured project</span>
+      </div>
+
+      <div class="cs-hero">
+        <h3 class="cs-title">LLM Anomaly Detection Agent</h3>
+        <p class="cs-subtitle">
+          How I turned 8-hour manual investigations into a 40-minute automated pipeline —
+          across $4B+ in daily financial transactions.
+        </p>
+      </div>
+
+      <div class="cs-cols">
+
+        <div class="cs-col">
+          <div class="cs-col-label">The problem</div>
+          <p class="cs-problem">
+            Finance teams at banks and payment companies were
+            <strong>manually reviewing every anomaly</strong>
+            flagged by reconciliation systems.<br><br>
+            Each ticket: 8 hours of investigation, zero
+            classification, no context — just raw data
+            and an analyst from scratch every time.<br><br>
+            At <strong>$4B+ in daily transactions</strong>,
+            that was not a process. It was a bottleneck.
+          </p>
+        </div>
+
+        <div class="cs-col">
+          <div class="cs-col-label">Key decisions</div>
+
+          <div class="decision">
+            <span class="d-num">1</span>
+            <div class="d-body">
+              <div class="d-title">LLM as classifier first, not generator</div>
+              <div class="d-desc">The temptation was to use the model to write summaries. The real value was classification — auto-assigning severity, type, and resolution path before any human touched it.</div>
+            </div>
+          </div>
+
+          <div class="decision">
+            <span class="d-num">2</span>
+            <div class="d-body">
+              <div class="d-title">Domain context layer before the model</div>
+              <div class="d-desc">Built a financial inference context engine first — giving the LLM the vocabulary, rules, and business logic of reconciliation. Model quality multiplied without touching the model.</div>
+            </div>
+          </div>
+
+          <div class="decision">
+            <span class="d-num">3</span>
+            <div class="d-body">
+              <div class="d-title">Human-in-the-loop only for the 22%</div>
+              <div class="d-desc">Designed explicitly for 78% auto-classification. The 22% that escalate to humans arrive pre-contextualized — no analyst starts from zero anymore.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cs-col">
+          <div class="cs-col-label">Impact</div>
+          <div class="cs-metrics">
+            <div class="cs-metric">
+              <div class="cs-metric-val">78%</div>
+              <div class="cs-metric-lbl">Anomalies auto-classified without human review</div>
+            </div>
+            <div class="cs-metric">
+              <div class="cs-metric-val">8h → 40m</div>
+              <div class="cs-metric-lbl">Investigation time per ticket</div>
+            </div>
+            <div class="cs-metric">
+              <div class="cs-metric-val">65%</div>
+              <div class="cs-metric-lbl">Reduction in customer time-to-value</div>
+            </div>
+            <div class="cs-metric">
+              <div class="cs-metric-val">$4B+</div>
+              <div class="cs-metric-lbl">Daily transactions covered by the system</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 · IMPACT -->
+  <section class="section" id="impact">
+    <div class="sh reveal">
+      <div class="eyebrow">02 · The numbers</div>
+      <h2 class="st">Impact that<br><span class="grad">compounds.</span></h2>
+    </div>
+
+    <div class="impact-grid reveal">
+      <div class="impact-cell">
+        <div class="impact-num counter" data-target="78" data-suffix="%">0%</div>
+        <div class="impact-lbl">Anomalies<br>auto-classified</div>
+      </div>
+      <div class="impact-cell">
+        <div class="impact-num counter" data-target="65" data-suffix="%">0%</div>
+        <div class="impact-lbl">Customer TTV<br>reduction</div>
+      </div>
+      <div class="impact-cell">
+        <div class="impact-num">3×</div>
+        <div class="impact-lbl">Faster delivery<br>cycles</div>
+      </div>
+      <div class="impact-cell">
+        <div class="impact-num">$1M</div>
+        <div class="impact-lbl">Revenue on<br>launch day</div>
+      </div>
+      <div class="impact-cell">
+        <div class="impact-num counter" data-target="40" data-suffix="%">0%</div>
+        <div class="impact-lbl">CAC reduction<br>(remoti)</div>
+      </div>
+      <div class="impact-cell">
+        <div class="impact-num">8h→40m</div>
+        <div class="impact-lbl">Investigation<br>time saved</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · EXPERIENCE -->
+  <section class="section" id="experience">
+    <div class="sh reveal">
+      <div class="eyebrow">03 · Career</div>
+      <h2 class="st">10 years.<br><span class="grad">One thread.</span></h2>
+    </div>
+
+    <p class="lead reveal" style="margin-bottom:2.5rem">
+      Started in financial operations at Colombia's largest bank. Ended up building AI platforms for global fintech.
+      Every role added another layer — data → product → AI → systems.
+    </p>
+
+    <div class="co-strip reveal">
+      <div class="co-item">
+        <div class="co-logo-wrap">
+          <img src="simetrik-logo.png" alt="Simetrik" class="co-logo">
+        </div>
+        <span class="co-year">2025 – now</span>
+      </div>
+      <div class="co-item">
+        <div class="co-logo-wrap">
+          <img src="flywl-logo.png" alt="Flywl" class="co-logo">
+        </div>
+        <span class="co-year">2024 – 2025</span>
+      </div>
+      <div class="co-item">
+        <div class="co-logo-wrap">
+          <img src="remoti-logo.png" alt="Remoti" class="co-logo">
+        </div>
+        <span class="co-year">2025</span>
+      </div>
+      <div class="co-item">
+        <div class="co-logo-wrap">
+          <img src="daviplata-logo.png" alt="Daviplata" class="co-logo">
+        </div>
+        <span class="co-year">2022 – 2024</span>
+      </div>
+      <div class="co-item">
+        <div class="co-logo-wrap">
+          <img src="davivienda-logo.png" alt="Davivienda" class="co-logo">
+        </div>
+        <span class="co-year">2012 – 2022</span>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <div class="tl-date">Sep 2025 — Present</div>
+        <div class="tl-co">Simetrik · YC W18 · $4B+ daily transactions · 15+ countries</div>
+        <div class="tl-role">Sr Product Engineering Manager</div>
+        <p class="tl-desc">Leading product for the Operations Center — mission-critical AI platform for CFOs and finance teams. Shipped LLM anomaly detection agents, executive dashboards, and context-aware navigation. Cut delivery cycles 6 months → 2 months (3× acceleration) without adding headcount. Used Claude Code daily to prototype, validate hypotheses, and move without engineering handoffs.</p>
+        <div class="tl-badges">
+          <span class="badge b-p">LLM Agents</span>
+          <span class="badge b-p">Claude Code</span>
+          <span class="badge b-p">Multi-agent</span>
+          <span class="badge b-g">↓65% TTV</span>
+          <span class="badge b-g">78% auto-classification</span>
+          <span class="badge b-g">3× faster delivery</span>
+        </div>
+      </div>
+
+      <div class="tl-item reveal">
+        <div class="tl-date">Jan 2025 — Sep 2025</div>
+        <div class="tl-co">Remoti · London</div>
+        <div class="tl-role">Revenue & Product Lead Global</div>
+        <p class="tl-desc">Designed and launched a benefits marketplace (0→1) for 10,000+ remote workers in LATAM — increasing retention 35%, onboarding 10+ partner brands in 90 days. Reduced CAC by 40% through channel optimization. Led expansion into Argentina and Mexico — 38% user adoption in new markets. Secured LuloX partnership adding 18 financial wellness products.</p>
+        <div class="tl-badges">
+          <span class="badge b-p">0→1 Marketplace</span>
+          <span class="badge b-c">LATAM Expansion</span>
+          <span class="badge b-g">+35% retention</span>
+          <span class="badge b-g">-40% CAC</span>
+          <span class="badge b-g">10K+ users</span>
+        </div>
+      </div>
+
+      <div class="tl-item reveal">
+        <div class="tl-date">Aug 2024 — Jan 2025</div>
+        <div class="tl-co">Flywl · California (Stealth)</div>
+        <div class="tl-role">Product Manager Global</div>
+        <p class="tl-desc">Led 0→1 launch of a Cloud Meta-Marketplace at AWS re:Invent 2024. Full MVP delivered in 91 days with a 10-person team. Generated $1M revenue on day 1, 10 enterprise clients in 30 days. Reduced cloud procurement costs 30% for clients, shortened enterprise sales cycles 40%.</p>
+        <div class="tl-badges">
+          <span class="badge b-a">$1M launch day</span>
+          <span class="badge b-g">10 enterprise clients / 30 days</span>
+          <span class="badge b-g">-30% cloud costs</span>
+          <span class="badge b-c">AWS re:Invent 2024</span>
+        </div>
+      </div>
+
+      <div class="tl-item reveal">
+        <div class="tl-date">Mar 2022 — Aug 2024</div>
+        <div class="tl-co">Banco Davivienda · Daviplata · 16M users</div>
+        <div class="tl-role">Product Manager</div>
+        <p class="tl-desc">Colombia's largest digital wallet. Launched facial biometrics (↓45% fraud, +20% onboarding). Built in-app Marketplace 0→1 with 20+ merchant integrations. Launched Microcredit product. Grew active users 25% in H1 2023 — adding 1.4M new users in 6 months. Led 25-person cross-functional team.</p>
+        <div class="tl-badges">
+          <span class="badge b-g">+25% active users H1 2023</span>
+          <span class="badge b-g">+60% market penetration</span>
+          <span class="badge b-p">0→1 Marketplace</span>
+          <span class="badge b-c">25-person team</span>
+        </div>
+      </div>
+
+      <div class="tl-item past reveal">
+        <div class="tl-date">2012 — 2022</div>
+        <div class="tl-co">Banco Davivienda</div>
+        <div class="tl-role">BI Operations → Project Manager → Product Management</div>
+        <p class="tl-desc">10 years building the foundation: automated collateral monitoring systems, board-level reporting, Scrum implementation across cross-functional teams, analytics automation. Where the systems thinking was forged.</p>
+        <div class="tl-badges">
+          <span class="badge b-c">+150% engagement</span>
+          <span class="badge b-c">Scrum implementation</span>
+          <span class="badge b-c">BI automation</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · STACK -->
+  <section class="section" id="stack">
+    <div class="sh reveal">
+      <div class="eyebrow">04 · Stack</div>
+      <h2 class="st">The tools behind<br>the <span class="grad">product.</span></h2>
+    </div>
+
+    <div class="skills-grid">
+      <div class="skill-card reveal reveal-d1">
+        <div class="sk-head"><span class="sk-icon">🤖</span><span class="sk-title">AI Builder</span></div>
+        <div class="tags">
+          <span class="tag">Claude Code</span>
+          <span class="tag">Cursor</span>
+          <span class="tag">n8n</span>
+          <span class="tag">MCP Servers</span>
+          <span class="tag">Multi-agent</span>
+          <span class="tag">LLM Agents</span>
+          <span class="tag">Prompt Engineering</span>
+          <span class="tag">RAG</span>
+        </div>
+      </div>
+      <div class="skill-card reveal reveal-d2">
+        <div class="sk-head"><span class="sk-icon">📦</span><span class="sk-title">Product</span></div>
+        <div class="tags">
+          <span class="tag">AI Product Strategy</span>
+          <span class="tag">0→1 Execution</span>
+          <span class="tag">Roadmapping</span>
+          <span class="tag">GTM Strategy</span>
+          <span class="tag">Revenue Models</span>
+          <span class="tag">Agile / Scrum</span>
+          <span class="tag">Stakeholder Mgmt</span>
+        </div>
+      </div>
+      <div class="skill-card reveal reveal-d1">
+        <div class="sk-head"><span class="sk-icon">🏦</span><span class="sk-title">Fintech Domain</span></div>
+        <div class="tags">
+          <span class="tag">Financial Reconciliation</span>
+          <span class="tag">Payments</span>
+          <span class="tag">Digital Wallets</span>
+          <span class="tag">Cloud Marketplaces</span>
+          <span class="tag">Compliance</span>
+          <span class="tag">Corporate Banking</span>
+          <span class="tag">Anomaly Detection</span>
+        </div>
+      </div>
+      <div class="skill-card reveal reveal-d2">
+        <div class="sk-head"><span class="sk-icon">🛠</span><span class="sk-title">Tools & Data</span></div>
+        <div class="tags">
+          <span class="tag">SQL</span>
+          <span class="tag">Git</span>
+          <span class="tag">Jira</span>
+          <span class="tag">Figma</span>
+          <span class="tag">Vercel</span>
+          <span class="tag">Google Cloud</span>
+          <span class="tag">Slack API</span>
+          <span class="tag">Data Dashboards</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · CREDENTIALS -->
+  <section class="section">
+    <div class="sh reveal">
+      <div class="eyebrow">05 · Credentials</div>
+      <h2 class="st">Education &<br><span class="grad">certifications.</span></h2>
+    </div>
+
+    <div class="creds-grid">
+      <div class="cred-card reveal reveal-d1">
+        <span class="cred-icon">🎓</span>
+        <div>
+          <div class="cred-name">Designing & Building AI Products & Services</div>
+          <div class="cred-src">MIT xPRO Professional Education · 2025–2026</div>
+        </div>
+      </div>
+      <div class="cred-card reveal reveal-d2">
+        <span class="cred-icon">🤖</span>
+        <div>
+          <div class="cred-name">AI Product Management Specialization</div>
+          <div class="cred-src">Duke University</div>
+        </div>
+      </div>
+      <div class="cred-card reveal reveal-d1">
+        <span class="cred-icon">📋</span>
+        <div>
+          <div class="cred-name">Project Management Professional (PMP)®</div>
+          <div class="cred-src">PMI</div>
+        </div>
+      </div>
+      <div class="cred-card reveal reveal-d2">
+        <span class="cred-icon">☁️</span>
+        <div>
+          <div class="cred-name">Google Cloud Fundamentals: Core Infrastructure</div>
+          <div class="cred-src">Google Cloud</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="edu-list">
+      <div class="edu-row reveal">
+        <div>
+          <div class="edu-school">Universidad Externado de Colombia</div>
+          <div class="edu-deg">Especialista en Gerencia Corporativa</div>
+        </div>
+        <div class="edu-yr">2019</div>
+      </div>
+      <div class="edu-row reveal">
+        <div>
+          <div class="edu-school">Universidad del Rosario</div>
+          <div class="edu-deg">Gerencia de Proyectos</div>
+        </div>
+        <div class="edu-yr">2022</div>
+      </div>
+      <div class="edu-row reveal">
+        <div>
+          <div class="edu-school">Universidad Libre</div>
+          <div class="edu-deg">Contador Público · Contabilidad</div>
+        </div>
+        <div class="edu-yr">2011–2016</div>
+      </div>
+      <div class="edu-row reveal">
+        <div>
+          <div class="edu-school">UNAM</div>
+          <div class="edu-deg">Seminario Internacional — Aseguramiento de la Información y Gobierno Corporativo</div>
+        </div>
+        <div class="edu-yr">2015</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <div class="contact reveal" id="contact">
+    <div class="contact-eye">Let's build</div>
+    <h2>Build something<br><span class="grad">together.</span></h2>
+    <p>Open to conversations about AI product strategy, fintech systems, and 0→1 opportunities.</p>
+    <div class="cta-row">
+      <a href="mailto:andrea.girald29@gmail.com" class="btn btn-primary">✉ Send an email</a>
+      <a href="https://www.linkedin.com/in/luz-andrea-giraldo-vergara" target="_blank" rel="noopener" class="btn btn-ghost">LinkedIn →</a>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span style="color:var(--purple)">andrea.giraldo</span>
+    <span>Sr PM × AI Builder · Colombia · 2026</span>
+  </footer>
+
+  <script>
+    // ── NEURAL NETWORK CANVAS ──
+    const canvas = document.getElementById('neural-bg');
+    const ctx = canvas.getContext('2d');
+    let pts = [], mouse = { x: -999, y: -999 };
+    const N = 65, DIST = 175;
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    class Pt {
+      constructor() { this.init(); }
+      init() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.35;
+        this.vy = (Math.random() - 0.5) * 0.35;
+        this.r = Math.random() * 1.5 + 0.5;
+        this.a = Math.random() * 0.5 + 0.2;
+      }
+      tick() {
+        // mouse repulsion
+        const dx = this.x - mouse.x, dy = this.y - mouse.y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < 130) {
+          const f = (130 - d) / 130;
+          this.vx += (dx/d) * f * 0.018;
+          this.vy += (dy/d) * f * 0.018;
+        }
+        // speed clamp
+        const spd = Math.sqrt(this.vx*this.vx + this.vy*this.vy);
+        if (spd > 1.2) { this.vx *= 0.96; this.vy *= 0.96; }
+
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < -40) this.x = canvas.width + 40;
+        if (this.x > canvas.width + 40) this.x = -40;
+        if (this.y < -40) this.y = canvas.height + 40;
+        if (this.y > canvas.height + 40) this.y = -40;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(139,92,246,${this.a})`;
+        ctx.fill();
+      }
+    }
+
+    function setup() {
+      resize();
+      pts = Array.from({length: N}, () => new Pt());
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // draw connections
+      for (let i = 0; i < N; i++) {
+        for (let j = i+1; j < N; j++) {
+          const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
+          const d = Math.sqrt(dx*dx + dy*dy);
+          if (d < DIST) {
+            const a = (1 - d/DIST) * 0.18;
+            const g = ctx.createLinearGradient(pts[i].x, pts[i].y, pts[j].x, pts[j].y);
+            g.addColorStop(0, `rgba(139,92,246,${a})`);
+            g.addColorStop(1, `rgba(6,182,212,${a})`);
+            ctx.beginPath();
+            ctx.moveTo(pts[i].x, pts[i].y);
+            ctx.lineTo(pts[j].x, pts[j].y);
+            ctx.strokeStyle = g;
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+          }
+        }
+      }
+      pts.forEach(p => { p.tick(); p.draw(); });
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', () => { resize(); pts.forEach(p => p.init()); });
+    document.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    setup(); loop();
+
+    // ── SCROLL REVEAL ──
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+    // ── 3D TILT ──
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      card.addEventListener('mouseenter', () => {
+        card.style.transition = 'transform 0.08s ease, border-color 0.3s, box-shadow 0.3s';
+      });
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        const rx = ((y - r.height/2) / r.height) * -14;
+        const ry = ((x - r.width/2) / r.width) * 14;
+        card.style.transform = `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(16px)`;
+        card.style.setProperty('--mx', (x/r.width*100)+'%');
+        card.style.setProperty('--my', (y/r.height*100)+'%');
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transition = 'transform 0.5s ease, border-color 0.3s, box-shadow 0.3s';
+        card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) translateZ(0)';
+      });
+    });
+
+    // ── COUNTERS ──
+    const cObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el = e.target;
+        const target = +el.dataset.target;
+        const suffix = el.dataset.suffix || '';
+        const t0 = performance.now();
+        const dur = 2000;
+        (function tick(now) {
+          const p = Math.min((now - t0) / dur, 1);
+          const ease = 1 - Math.pow(1-p, 4);
+          el.textContent = Math.round(target * ease) + suffix;
+          if (p < 1) requestAnimationFrame(tick);
+        })(t0);
+        cObs.unobserve(el);
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.counter').forEach(c => cObs.observe(c));
+  </script>
+</body>
+</html>
